@@ -18,25 +18,25 @@
       overflow: hidden;
       font-family: "Archivo", system-ui, sans-serif;
       color: #fff;
-      background: linear-gradient(180deg, #06141f 0%, #0a2638 40%, #1b4560 58%, #c98a55 64%, #0f3146 64%);
+      background: linear-gradient(180deg, #06141f 0%, #0a2638 46%, #1b4560 66%, #c98a55 74%, #0f3146 74%);
     }
     .sun {
-      position: fixed; left: 50%; top: 64%;
-      width: min(52vw, 420px); aspect-ratio: 1;
+      position: fixed; left: 50%; top: 74%;
+      width: min(46vw, 360px); aspect-ratio: 1;
       translate: -50% -50%;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 30%, #fff6e2 0%, #ffd9a0 26%, #f2a33a 58%, #e07b2c 100%);
       box-shadow: 0 0 90px 30px rgba(242, 163, 58, 0.5);
     }
-    .sea { position: fixed; left: 0; right: 0; top: 64%; bottom: 0; background: #123146; overflow: hidden; }
+    .sea { position: fixed; left: 0; right: 0; top: 74%; bottom: 0; background: #123146; overflow: hidden; }
     .sea svg { position: absolute; left: 0; width: 200%; height: 60px; animation: slide 8s linear infinite; }
     .sea svg:nth-child(1) { top: -30px; fill: #2f5770; }
     .sea svg:nth-child(2) { top: 10px; fill: #1d4662; animation-duration: 11s; animation-direction: reverse; }
     .sea svg:nth-child(3) { top: 60px; fill: #123146; animation-duration: 14s; }
     @keyframes slide { to { transform: translateX(-50%); } }
-    main { position: relative; z-index: 2; padding: 24px; text-align: center; translate: 0 -12vh; }
+    main { position: relative; z-index: 2; padding: 24px; text-align: center; translate: 0 -20vh; }
     h1 { margin: 0; font-size: clamp(5rem, 22vw, 14rem); font-weight: 900; font-stretch: 125%; line-height: 0.85; letter-spacing: -0.06em; text-shadow: 0 10px 50px rgba(6, 20, 31, 0.5); }
-    p { margin: 18px auto 30px; max-width: 26em; font-size: 1.1875rem; color: #e6f0f2; }
+    p { margin: 18px auto 30px; max-width: 26em; font-size: 1.1875rem; color: #e6f0f2; text-shadow: 0 2px 16px rgba(6, 20, 31, 0.8); }
     a {
       display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px;
       font-weight: 700; font-size: 1.0625rem; color: #0f3146; text-decoration: none;
