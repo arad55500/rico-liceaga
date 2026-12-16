@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Rico Liceaga, REALTOR®</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/rico-liceaga/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Archivo", system-ui, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, #06141f 0%, #0a2638 40%, #1b4560 58%, #c98a55 64%, #0f3146 64%);
+    }
+    .sun {
+      position: fixed; left: 50%; top: 64%;
+      width: min(52vw, 420px); aspect-ratio: 1;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, #fff6e2 0%, #ffd9a0 26%, #f2a33a 58%, #e07b2c 100%);
+      box-shadow: 0 0 90px 30px rgba(242, 163, 58, 0.5);
+    }
+    .sea { position: fixed; left: 0; right: 0; top: 64%; bottom: 0; background: #123146; overflow: hidden; }
+    .sea svg { position: absolute; left: 0; width: 200%; height: 60px; animation: slide 8s linear infinite; }
+    .sea svg:nth-child(1) { top: -30px; fill: #2f5770; }
+    .sea svg:nth-child(2) { top: 10px; fill: #1d4662; animation-duration: 11s; animation-direction: reverse; }
+    .sea svg:nth-child(3) { top: 60px; fill: #123146; animation-duration: 14s; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+    main { position: relative; z-index: 2; padding: 24px; text-align: center; translate: 0 -12vh; }
+    h1 { margin: 0; font-size: clamp(5rem, 22vw, 14rem); font-weight: 900; font-stretch: 125%; line-height: 0.85; letter-spacing: -0.06em; text-shadow: 0 10px 50px rgba(6, 20, 31, 0.5); }
+    p { margin: 18px auto 30px; max-width: 26em; font-size: 1.1875rem; color: #e6f0f2; }
+    a {
+      display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px;
+      font-weight: 700; font-size: 1.0625rem; color: #0f3146; text-decoration: none;
+      background: #f2a33a; border-radius: 999px; box-shadow: 0 12px 30px -10px rgba(242, 163, 58, 0.8);
+    }
+    a:hover { background: #f7b85f; }
+    a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .sea svg { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="sea" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 Q 90 5 180 30 T 360 30 T 540 30 T 720 30 T 900 30 T 1080 30 T 1260 30 T 1440 30 V60 H0 Z"/></svg>
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 Q 120 8 240 30 T 480 30 T 720 30 T 960 30 T 1200 30 T 1440 30 V60 H0 Z"/></svg>
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 Q 160 10 320 30 T 640 30 T 960 30 T 1280 30 T 1440 30 V60 H0 Z"/></svg>
+  </div>
+  <main>
+    <h1>404</h1>
+    <p>This page drifted out into Lake Michigan. Let's get you back to shore.</p>
+    <a href="/rico-liceaga/">Back to Rico's homepage</a>
+  </main>
+</body>
+</html>

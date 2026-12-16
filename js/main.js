@@ -119,7 +119,7 @@
         navLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${entry.target.id}`));
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['closings', 'process', 'estimator', 'contact'].forEach((id) => {
+    ['closings', 'areas', 'process', 'faq', 'estimator', 'contact'].forEach((id) => {
       const s = document.getElementById(id);
       if (s) navIO.observe(s);
     });
@@ -173,6 +173,46 @@
     });
   };
 
+  // Tonight's sunset over Lake Michigan (NOAA sunrise equation, Muskegon lakeshore)
+  const sunsetAt = (y, m, d, lat, lon) => {
+    const rad = Math.PI / 180;
+    const jd = Date.UTC(y, m, d, 12) / 86400000 + 2440587.5;
+    const n = Math.round(jd - 2451545.0 + 0.0008);
+    const js = n - lon / 360;
+    const M = (357.5291 + 0.98560028 * js) % 360;
+    const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const L = (M + C + 180 + 102.9372) % 360;
+    const jt = 2451545.0 + js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
+    const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.4397 * rad));
+    const cosW = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+    return new Date((jt + Math.acos(cosW) / rad / 360 - 2440587.5) * 86400000);
+  };
+  const sunsetEl = $('#hero-sunset');
+  if (sunsetEl) {
+    try {
+      const tz = 'America/Detroit';
+      const now = new Date();
+      const parts = (date) => {
+        const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);
+        const get = (t) => +p.find((x) => x.type === t).value;
+        return [get('year'), get('month') - 1, get('day')];
+      };
+      let [y, m, d] = parts(now);
+      let set = sunsetAt(y, m, d, 43.23, -86.34);
+      let label = "Tonight's sunset over Lake Michigan";
+      if (now > set) {
+        [y, m, d] = parts(new Date(now.getTime() + 86400000));
+        set = sunsetAt(y, m, d, 43.23, -86.34);
+        label = "Tomorrow's sunset over Lake Michigan";
+      }
+      const time = set.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
+      if (!/Invalid/.test(time)) {
+        $('span', sunsetEl).innerHTML = `${label} in Muskegon: <strong>${time}</strong>`;
+        sunsetEl.hidden = false;
+      }
+    } catch (e) { /* leave hidden */ }
+  }
+
   const heroEls = $$('[data-hero]');
 
   const heroIntro = () => {
@@ -191,6 +231,7 @@
       .from('.hero-period', { scale: 0, duration: 0.8, ease: 'back.out(3)' }, 1.0)
       .from('.hero-lede', { y: 34, opacity: 0, duration: 1.2 }, 0.55)
       .from('.hero-actions > *', { y: 34, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.7)
+      .from('.hero-sunset', { y: 24, opacity: 0, duration: 1 }, 0.95)
       .fromTo('.hero-portrait', { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath' }, 0.25)
       .from('.hero-portrait img', { scale: 1.45, duration: 2, ease: 'expo.out' }, 0.5)
       .from('.scroll-cue', { opacity: 0, y: -12, duration: 0.9 }, 1.5);
@@ -381,12 +422,129 @@
 
   /* ---------- Map: pins, routes, hover cards ---------- */
 
+  let focusHome = null;
+
   const svg = $('#closings-map svg');
   const pinLayer = $('#map-pins');
   const arcLayer = $('#map-arcs');
   const mapWrap = $('#closings-map');
   const mapCard = $('#map-card');
   const closings = $$('.closing');
+
+  /* ---------- Listing photo lightbox ---------- */
+
+  const lb = $('#lightbox');
+  if (lb && typeof lb.showModal === 'function' && closings.length) {
+    const lbImg = $('.lightbox-img', lb);
+    const lbFig = $('.lightbox-figure', lb);
+    const lbText = $('.lightbox-text', lb);
+    const lbCount = $('.lightbox-count', lb);
+    let idx = 0;
+    let closing = false;
+
+    const thumbOf = (i) => $('.closing-media img', closings[i]);
+    const bigSrc = (img) => (img.currentSrc || img.src).replace(/\/\d+x\d+\/true\//, '/1600x1200/true/');
+    const sizeFor = (img) => {
+      const ar = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 4 / 3;
+      const maxW = Math.min(1200, window.innerWidth * 0.9);
+      const maxH = window.innerHeight * (window.innerWidth < 760 ? 0.62 : 0.76);
+      const w = Math.min(maxW, maxH * ar);
+      return [w, w / ar];
+    };
+    const fillLb = (i) => {
+      const item = closings[i];
+      const img = thumbOf(i);
+      const [w, h] = sizeFor(img);
+      lbImg.style.width = `${w}px`;
+      lbImg.style.height = `${h}px`;
+      lbFig.style.width = `${w}px`;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      const big = bigSrc(img);
+      const pre = new Image();
+      pre.onload = () => { if (idx === i) lbImg.src = big; };
+      pre.src = big;
+      const street = ($('.closing-address', item).firstChild.textContent || '').trim();
+      const town = ($('.closing-address span', item).textContent || '').trim();
+      lbText.textContent = `${$('.closing-price', item).textContent}, ${street}, ${town}`;
+      lbCount.textContent = `${i + 1} of ${closings.length}`;
+    };
+    const openLb = (i) => {
+      idx = i;
+      fillLb(i);
+      lb.showModal();
+      if (lenis) lenis.stop();
+      if (motion) {
+        const from = thumbOf(i).getBoundingClientRect();
+        const to = lbImg.getBoundingClientRect();
+        G.fromTo(lbImg,
+          { x: from.left - to.left, y: from.top - to.top, scaleX: from.width / to.width, scaleY: from.height / to.height, transformOrigin: '0 0', borderRadius: 11 },
+          { x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 18, duration: 0.8, ease: 'expo.out' });
+        G.fromTo('.lightbox-caption, .lightbox-btn', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.04, delay: 0.25 });
+      }
+    };
+    const closeLb = () => {
+      if (closing) return;
+      if (!motion) { lb.close(); return; }
+      closing = true;
+      const to = thumbOf(idx).getBoundingClientRect();
+      const from = lbImg.getBoundingClientRect();
+      G.to('.lightbox-caption, .lightbox-btn', { opacity: 0, duration: 0.2 });
+      G.to(lbImg, {
+        x: to.left - from.left,
+        y: to.top - from.top,
+        scaleX: to.width / from.width,
+        scaleY: to.height / from.height,
+        transformOrigin: '0 0',
+        duration: 0.55,
+        ease: 'expo.inOut',
+        onComplete: () => {
+          lb.close();
+          G.set(lbImg, { clearProps: 'transform,borderRadius' });
+          closing = false;
+        },
+      });
+    };
+    const step = (dir) => {
+      idx = (idx + dir + closings.length) % closings.length;
+      fillLb(idx);
+      if (motion) G.fromTo(lbImg, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
+    };
+
+    closings.forEach((item, i) => {
+      const img = $('.closing-media img', item);
+      if (!img) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'closing-zoom';
+      btn.dataset.cursor = 'View';
+      btn.setAttribute('aria-label', `View a larger photo: ${img.alt}`);
+      img.replaceWith(btn);
+      btn.appendChild(img);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLb(i);
+      });
+    });
+
+    $('.lightbox-close', lb).addEventListener('click', closeLb);
+    $('.lightbox-prev', lb).addEventListener('click', () => step(-1));
+    $('.lightbox-next', lb).addEventListener('click', () => step(1));
+    lb.addEventListener('cancel', (e) => { e.preventDefault(); closeLb(); });
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+    lb.addEventListener('close', () => { if (lenis) lenis.start(); });
+    window.addEventListener('resize', () => {
+      if (!lb.open) return;
+      const [w, h] = sizeFor(thumbOf(idx));
+      lbImg.style.width = `${w}px`;
+      lbImg.style.height = `${h}px`;
+      lbFig.style.width = `${w}px`;
+    });
+  }
 
   if (svg && pinLayer && closings.length) {
     const NS = 'http://www.w3.org/2000/svg';
@@ -495,6 +653,7 @@
     });
 
     window.addEventListener('resize', () => { if (mapCard && mapCard.classList.contains('is-visible')) setActive(locked); });
+    focusHome = (id) => { locked = id; setActive(id); };
 
     const arcList = Array.from(arcs.values());
     if (motion) {
@@ -765,7 +924,7 @@
     const cur = document.createElement('div');
     cur.className = 'cursor is-hidden';
     cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<span class="cursor-ring"></span><span class="cursor-dot"></span>';
+    cur.innerHTML = '<span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span>';
     document.body.appendChild(cur);
     const ring = cur.firstChild;
     const dot = cur.lastChild;
@@ -781,8 +940,12 @@
       cur.classList.remove('is-hidden');
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => cur.classList.add('is-hidden'));
+    const curLabel = $('.cursor-label', cur);
     document.addEventListener('pointerover', (e) => {
-      cur.classList.toggle('is-hover', !!e.target.closest('a, button, .closing, label, select, input[type="range"]'));
+      const labelled = e.target.closest('[data-cursor]');
+      cur.classList.toggle('has-label', !!labelled);
+      curLabel.textContent = labelled ? labelled.dataset.cursor : '';
+      cur.classList.toggle('is-hover', !labelled && !!e.target.closest('a, button, .closing, .area, summary, label, select, input[type="range"]'));
     });
     window.addEventListener('pointerdown', () => cur.classList.add('is-down'));
     window.addEventListener('pointerup', () => cur.classList.remove('is-down'));
@@ -805,6 +968,89 @@
         yTo((e.clientY - r.top - r.height / 2) * 0.4);
       });
       b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+    });
+  }
+
+  /* ---------- Areas: expanding panels ---------- */
+
+  const areas = $$('.area');
+  if (areas.length) {
+    const openArea = (a) => areas.forEach((x) => x.classList.toggle('is-open', x === a));
+    areas.forEach((a) => {
+      a.addEventListener('mouseenter', () => { if (finePointer) openArea(a); });
+      a.addEventListener('focusin', () => openArea(a));
+      a.addEventListener('click', () => openArea(a));
+    });
+    $$('.area-link[data-home]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = link.dataset.home;
+        const target = document.getElementById('closings');
+        if (target) scrollToEl(target);
+        window.setTimeout(() => { if (focusHome) focusHome(id); }, lenis ? 1500 : 700);
+      });
+    });
+    if (motion) {
+      $$('.area-art').forEach((art, i) => {
+        G.fromTo(art, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.area-panels', start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+    }
+  }
+
+  /* ---------- FAQ accordion with smooth height ---------- */
+
+  $$('.faq-item').forEach((d) => {
+    const summary = $('summary', d);
+    const answer = $('.faq-answer', d);
+    if (!summary || !answer) return;
+    let anim = null;
+    summary.addEventListener('click', (e) => {
+      if (reduce || !answer.animate) return;
+      e.preventDefault();
+      if (anim) anim.cancel();
+      if (d.open) {
+        const h = answer.offsetHeight;
+        anim = answer.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+        anim.onfinish = () => { d.open = false; anim = null; if (motion) ST.refresh(); };
+      } else {
+        d.open = true;
+        const h = answer.offsetHeight;
+        anim = answer.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+        anim.onfinish = () => { anim = null; if (motion) ST.refresh(); };
+      }
+    });
+  });
+
+  /* ---------- Mobile action bar + back to top ---------- */
+
+  const actionBar = $('.action-bar');
+  const toTop = $('.to-top');
+  const toTopRing = $('.to-top-progress');
+  const contactSection = $('#contact');
+  let contactInView = false;
+  if (contactSection && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      contactInView = entries[0].isIntersecting;
+      onFloaters();
+    }, { threshold: 0.15 }).observe(contactSection);
+  }
+  function onFloaters() {
+    const y = window.scrollY;
+    const past = hero ? y > hero.offsetHeight * 0.7 : y > 500;
+    if (actionBar) actionBar.classList.toggle('is-visible', past && !contactInView);
+    if (toTop) toTop.classList.toggle('is-visible', y > 900);
+    if (toTopRing) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      toTopRing.style.strokeDashoffset = String(1 - (max > 0 ? clamp(y / max, 0, 1) : 0));
+    }
+  }
+  window.addEventListener('scroll', onFloaters, { passive: true });
+  onFloaters();
+  if (toTop) {
+    toTop.addEventListener('click', () => {
+      if (lenis) lenis.scrollTo(0, { duration: 1.6 });
+      else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
   }
 

@@ -11,10 +11,15 @@ A one-page portfolio site for Rico Liceaga, REALTOR® with Greenridge Realty in 
 - **Count-up stats** taken from Rico's recent transactions
 - **Testimonial** that lights up word by word as you scroll
 - **Closings map:** a hand-built SVG map of West Michigan. The coastline draws itself, routes run from the Grandville office to each home, and hovering a home or a pin shows a photo card
+- **Where Rico works:** expanding panels with hand-drawn animated scenes: the Grand Rapids skyline and Blue Bridge, the Muskegon lighthouse at sunset, the Muskegon River through Newaygo County pines, and Grand Junction blueberry fields
+- **Photo lightbox:** click any listing photo to open a large version that zooms out from the card, with next and previous controls
 - **Scroll-driven timeline** for buying and selling, with icons that draw in
+- **FAQ:** answers to common Michigan buyer and seller questions, in a smooth accordion
 - **Payment estimator** with an animated donut chart, including Michigan property tax and PMI
 - **Contact form** that opens the visitor's email app with the note filled in (no backend needed)
-- Smooth scrolling, a custom cursor, magnetic buttons, an intro curtain (shown once per visit) and a footer wordmark that fills with sunset color
+- **Tonight's sunset time** over Lake Michigan in Muskegon, calculated live in the hero
+- A Call / Text / Email bar on phones, a back-to-top button with a scroll-progress ring, and animated wave dividers
+- Smooth scrolling, a custom cursor, magnetic buttons, an intro curtain (shown once per visit), a themed 404 page and a footer wordmark that fills with sunset color
 
 Motion respects `prefers-reduced-motion`. The page still works and shows all content if JavaScript or the CDN fails to load.
 
@@ -53,3 +58,7 @@ Then open http://localhost:8765.
 
 - Listing photos and Rico's headshot load from the Greenridge / MichRIC image CDNs, so they stay in sync with his Greenridge profile. If a URL changes, update it in `index.html`.
 - Sales data comes from MichRIC IDX data on Rico's Greenridge profile, and the testimonial is the one published there. The bio, process steps and other copy are drafts for Rico to review.
+
+---
+
+Made by Arad Okanin | [aradokanin.com](https://aradokanin.com)
