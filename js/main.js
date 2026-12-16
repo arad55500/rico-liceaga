@@ -193,7 +193,6 @@
       .from('.hero-actions > *', { y: 34, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.7)
       .fromTo('.hero-portrait', { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath' }, 0.25)
       .from('.hero-portrait img', { scale: 1.45, duration: 2, ease: 'expo.out' }, 0.5)
-      .from('.float-badge', { y: 40, scale: 0.7, opacity: 0, duration: 1, stagger: 0.16, ease: 'back.out(1.8)' }, 1.15)
       .from('.scroll-cue', { opacity: 0, y: -12, duration: 0.9 }, 1.5);
   };
 
