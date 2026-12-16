@@ -6,7 +6,7 @@ A one-page portfolio site for Rico Liceaga, REALTOR® with Greenridge Realty in 
 
 ## What's on the page
 
-- **Hero:** an animated sunset over Lake Michigan (canvas waves, sun glints, stars), kinetic headline, floating badges
+- **Hero:** an animated sunset over Lake Michigan (canvas waves, sun glints, stars) and a kinetic headline
 - **Marquee bands** that speed up, reverse and skew with your scroll
 - **Count-up stats** taken from Rico's recent transactions
 - **Testimonial** that lights up word by word as you scroll
